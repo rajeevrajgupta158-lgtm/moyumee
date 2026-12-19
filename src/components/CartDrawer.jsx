@@ -114,9 +114,9 @@ export function CartDrawer() {
 
   return (
     <>
-      {/* Subtle toast if URL table param was tampered with */}
+      {/* Subtle toast if URL table param was tampered with (sits cleanly below navbar on desktop & mobile) */}
       {tableTamperWarning && (
-        <div className="no-print fixed top-[82px] left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-24px)] max-w-[480px] animate-fade-up">
+        <div className="no-print fixed top-[124px] max-sm:top-[84px] left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-24px)] max-w-[500px] animate-fade-up">
           <div className="rounded-2xl bg-[#fff3e6] border border-[#ff3300]/40 shadow-lg px-4 py-3 flex items-start gap-2.5 text-[12px] text-[#7a2e00]">
             <AlertTriangle size={17} className="text-[#ff3300] shrink-0 mt-0.5" />
             <p className="flex-1 leading-snug">
