@@ -1,0 +1,686 @@
+@import "tailwindcss";
+
+@theme {
+  --color-accent: #ff3300;
+  --color-accent-dark: #d92b00;
+  --color-dark: #292929;
+  --color-dark-deep: #222222;
+  --color-ink: #323246;
+  --color-body: #5e646a;
+  --color-surface: #f9f9f9;
+  --color-surface-warm: #f6f6f6;
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+:root {
+  --accent: #ff3300;
+  --dark: #292929;
+  --dark-deep: #222222;
+  --ink: #323246;
+  --body: #5e646a;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  font-family: "Poppins", system-ui, -apple-system, sans-serif;
+  background-color: #292929;
+  color: #222222;
+  font-size: 13px;
+  line-height: 24px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: "Playfair Display", Georgia, serif;
+}
+
+/* Signature spinning loader */
+@keyframes mch-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.mch-spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-top-color: #ff3300;
+  animation: mch-spin 0.55s linear infinite;
+}
+
+/* Slow diamond badge rotation on Our Story collage */
+@keyframes mch-float-spin {
+  0%,
+  100% {
+    transform: rotate(45deg) scale(1);
+  }
+  50% {
+    transform: rotate(45deg) scale(1.06);
+  }
+}
+
+.diamond-badge {
+  animation: mch-float-spin 5s ease-in-out infinite;
+}
+
+/* Diagonal hatched decorative background pattern */
+.hatched-dec {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 0, 0, 0.05),
+    rgba(0, 0, 0, 0.05) 1px,
+    transparent 1px,
+    transparent 8px
+  );
+}
+
+/* Signature 3D Flip Card (mahindkar cubic-bezier bounce) */
+.flip-card {
+  perspective: 1200px;
+}
+
+.flip-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+.flip-card:hover .flip-card-inner,
+.flip-card.is-flipped .flip-card-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+/* Button icon flip on hover */
+.mch-btn-icon {
+  display: inline-flex;
+  transition: transform 0.4s ease;
+}
+
+.mch-btn:hover .mch-btn-icon {
+  transform: rotateX(360deg);
+}
+
+/* Slider pagination ring */
+.dot-active-ring {
+  box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.22);
+}
+
+.dot-active-ring-dark {
+  box-shadow: 0 0 0 6px rgba(255, 51, 0, 0.16);
+}
+
+/* Fixed curtain-reveal footer on desktop only */
+@media (min-width: 1065px) {
+  .has-curtain-footer {
+    position: relative;
+    z-index: 5;
+    background-color: #ffffff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  }
+  .curtain-footer {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+  }
+}
+
+@media (max-width: 1064px) {
+  .curtain-footer {
+    position: relative;
+    z-index: 5;
+  }
+}
+
+/* Print menu cleanly */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .has-curtain-footer {
+    margin-bottom: 0 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* Smooth fade-in for tab switches */
+@keyframes mch-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: mch-fade-up 0.4s ease forwards;
+}
+
+/* Subtle Ken Burns zoom on active hero slide */
+@keyframes mch-hero-zoom {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+
+.hero-ken-burns {
+  animation: mch-hero-zoom 7s ease-out forwards;
+}
+
+/* Signature parallax overlap slide transitions (matching mahindkar.com Swiper overlap style) */
+@keyframes mch-overlap-in-next {
+  from {
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes mch-overlap-out-next {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(-32%, 0, 0);
+  }
+}
+
+@keyframes mch-overlap-in-prev {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+@keyframes mch-overlap-out-prev {
+  from {
+    transform: translate3d(0%, 0, 0);
+  }
+  to {
+    transform: translate3d(32%, 0, 0);
+  }
+}
+
+@keyframes mch-parallax-img-next {
+  from {
+    transform: translate3d(-22%, 0, 0) scale(1.12);
+  }
+  to {
+    transform: translate3d(0%, 0, 0) scale(1.04);
+  }
+}
+
+@keyframes mch-parallax-img-prev {
+  from {
+    transform: translate3d(22%, 0, 0) scale(1.12);
+  }
+  to {
+    transform: translate3d(0%, 0, 0) scale(1.04);
+  }
+}
+
+@keyframes mch-text-settle-next {
+  0% {
+    opacity: 0;
+    transform: translate3d(60px, 0, 0);
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes mch-text-settle-prev {
+  0% {
+    opacity: 0;
+    transform: translate3d(-60px, 0, 0);
+  }
+  40% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.hero-in-next {
+  animation: mch-overlap-in-next 0.95s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+.hero-out-next {
+  animation: mch-overlap-out-next 0.95s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+.hero-in-prev {
+  animation: mch-overlap-in-prev 0.95s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+.hero-out-prev {
+  animation: mch-overlap-out-prev 0.95s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+.hero-img-next {
+  animation: mch-parallax-img-next 1.05s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+.hero-img-prev {
+  animation: mch-parallax-img-prev 1.05s cubic-bezier(0.65, 0, 0.25, 1) forwards;
+}
+.hero-text-next {
+  animation: mch-text-settle-next 0.95s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+}
+.hero-text-prev {
+  animation: mch-text-settle-prev 0.95s cubic-bezier(0.25, 0.9, 0.3, 1) forwards;
+}
+
+/* =========================================================
+   iOS / iPhone Liquid Glass Button & Filter Dock System
+   ========================================================= */
+
+.glass-dock-light {
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.82) 0%,
+    rgba(241, 241, 245, 0.72) 100%
+  );
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.06),
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(41, 41, 41, 0.07);
+}
+
+.glass-seg-track {
+  background: rgba(118, 118, 128, 0.12);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Light Frosted Glass Button (crisp dark text on light backgrounds) */
+.glass-btn-light {
+  border-radius: 9999px;
+  color: #1d1d1f;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(242, 242, 246, 0.74) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.07),
+    0 0 0 1px rgba(41, 41, 41, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.04);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, color 0.25s ease;
+}
+
+.glass-btn-light:hover {
+  transform: translateY(-1px);
+  color: #ff3300;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(250, 245, 244, 0.88) 100%
+  );
+  box-shadow:
+    0 8px 22px rgba(0, 0, 0, 0.1),
+    0 0 0 1px rgba(255, 51, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Smoked Dark Glass Button (crisp white text on light or dark backgrounds) */
+.glass-btn-dark {
+  border-radius: 9999px;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  background: linear-gradient(
+    180deg,
+    rgba(58, 58, 64, 0.84) 0%,
+    rgba(28, 28, 32, 0.92) 100%
+  );
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.22),
+    0 0 0 1px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.glass-btn-dark:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 84, 38, 0.88) 0%,
+    rgba(220, 42, 0, 0.92) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 10px 28px rgba(255, 51, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* Vibrant Brand Accent Liquid Glass Button (crisp white text) */
+.glass-btn-accent {
+  border-radius: 9999px;
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 86, 40, 0.88) 0%,
+    rgba(224, 42, 0, 0.92) 100%
+  );
+  backdrop-filter: blur(20px) saturate(190%);
+  -webkit-backdrop-filter: blur(20px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow:
+    0 8px 24px rgba(255, 51, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(120, 12, 0, 0.22);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.glass-btn-accent:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 102, 58, 0.95) 0%,
+    rgba(235, 48, 0, 0.96) 100%
+  );
+  box-shadow:
+    0 12px 30px rgba(255, 51, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+/* Translucent Hero / Dark-Photo iPhone Glass Button (guaranteed readable white text) */
+.glass-btn-hero {
+  border-radius: 9999px;
+  color: #ffffff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.22) 0%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.52),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-btn-hero:hover {
+  transform: translateY(-1px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 86, 40, 0.82) 0%,
+    rgba(220, 42, 0, 0.88) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow:
+    0 12px 32px rgba(255, 51, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.58);
+}
+
+/* Circular Frosted Glass Icon Button (slider arrows, lightbox close, footer social) */
+.glass-icon-dark {
+  border-radius: 9999px;
+  color: #ffffff;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.18) 0%,
+    rgba(20, 20, 22, 0.52) 100%
+  );
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.glass-icon-dark:hover {
+  transform: translateY(-1px) scale(1.04);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 86, 40, 0.86) 0%,
+    rgba(220, 42, 0, 0.9) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.42);
+  color: #ffffff;
+}
+
+/* =========================================================
+   Subtle All-Around Photo Vignette & Background Merge System
+   ========================================================= */
+
+/* 4-side moody vignette for dark banners, hero slides, gallery & flip cards */
+.vignette-dark {
+  position: relative;
+}
+.vignette-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 38%,
+    rgba(20, 18, 17, 0.38) 76%,
+    rgba(16, 15, 14, 0.72) 100%
+  );
+  box-shadow: inset 0 0 42px 10px rgba(14, 13, 12, 0.55);
+}
+
+/* Soft 4-side vignette that melts dish photos seamlessly into light #f9f9f9 card surface */
+.vignette-card-merge {
+  position: relative;
+}
+.vignette-card-merge::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 44%,
+      rgba(22, 18, 16, 0.28) 82%,
+      rgba(20, 16, 14, 0.52) 100%
+    ),
+    linear-gradient(
+      to top,
+      #f9f9f9 0%,
+      rgba(249, 249, 249, 0.52) 14%,
+      rgba(249, 249, 249, 0) 34%
+    );
+  box-shadow:
+    inset 0 18px 28px -12px rgba(20, 16, 14, 0.26),
+    inset 18px 0 28px -14px rgba(20, 16, 14, 0.22),
+    inset -18px 0 28px -14px rgba(20, 16, 14, 0.22);
+}
+
+/* Soft 4-side vignette for standalone photos on dark #292929 surfaces (e.g. home menu banner & thumbnails) */
+.vignette-merge-dark {
+  position: relative;
+}
+.vignette-merge-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 42%,
+    rgba(28, 28, 28, 0.45) 82%,
+    rgba(41, 41, 41, 0.85) 100%
+  );
+  box-shadow: inset 0 0 36px 8px rgba(30, 30, 30, 0.65);
+}
+
+/* Soft 4-side vignette for editorial collage photos on white surfaces */
+.vignette-editorial {
+  position: relative;
+}
+.vignette-editorial::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 48%,
+    rgba(26, 20, 16, 0.24) 84%,
+    rgba(20, 16, 14, 0.44) 100%
+  );
+  box-shadow: inset 0 0 28px 6px rgba(20, 16, 14, 0.25);
+}
+
+/* Softly blended light card (subtle shadow & hairline edge, no boxy cutout look) */
+.card-blend {
+  border-radius: 18px;
+  background: linear-gradient(180deg, #f9f9f9 0%, #f5f5f7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.05),
+    0 0 0 1px rgba(41, 41, 41, 0.055),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.card-blend:hover {
+  transform: translateY(-3px);
+  box-shadow:
+    0 16px 38px rgba(0, 0, 0, 0.09),
+    0 0 0 1px rgba(255, 51, 0, 0.22),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Subtle white outer card shell melting into #f9f9f9 page */
+.section-card-blend {
+  border-radius: 22px;
+  background: #fffdfb;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 14px 40px rgba(34, 24, 16, 0.055),
+    0 0 0 1px rgba(41, 35, 30, 0.05);
+  overflow: hidden;
+}
+
+/* =========================================================
+   Warm Artisan Paper Texture & Print-Menu Craft Polish
+   ========================================================= */
+
+.paper-surface {
+  background-color: #faf7f2;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+}
+
+.paper-warm {
+  background-color: #f4efe6;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.038'/%3E%3C/svg%3E");
+}
+
+/* Crisp print-menu tabular pricing & dotted leaders */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-dotted-leader {
+  flex: 1 1 auto;
+  min-width: 18px;
+  border-bottom: 1px dotted rgba(255, 255, 255, 0.25);
+  margin: 0 10px 4px;
+}
+
+/* Softly blend dish photo bottom edge into warm #faf7f2 paper card */
+.vignette-card-merge::after {
+  background:
+    radial-gradient(
+      ellipse at center,
+      transparent 44%,
+      rgba(22, 18, 16, 0.28) 82%,
+      rgba(20, 16, 14, 0.52) 100%
+    ),
+    linear-gradient(
+      to top,
+      #faf7f2 0%,
+      rgba(250, 247, 242, 0.56) 14%,
+      rgba(250, 247, 242, 0) 34%
+    );
+}
+
+.card-blend {
+  background: linear-gradient(180deg, #faf7f2 0%, #f4efe6 100%);
+}
+
+/* Restrained editorial scroll-reveal (zero flashy bounce) */
+.reveal-base {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-base {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
