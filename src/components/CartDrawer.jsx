@@ -24,7 +24,6 @@ export function CartDrawer() {
     tableNo,
     tableTamperWarning,
     setTableTamperWarning,
-    clearTableNo,
     orderToken,
     customerName,
     setCustomerName,
@@ -388,15 +387,11 @@ export function CartDrawer() {
                       <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#ff3300]/[0.07] border border-[#ff3300]/25 text-[12px]">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-[#323246]">
                           <MapPin size={13} className="text-[#ff3300]" />
-                          Verified Table {tableNo}
+                          Locked to Table {tableNo}
                         </span>
-                        <button
-                          type="button"
-                          onClick={clearTableNo}
-                          className="text-[11px] text-[#ff3300] underline cursor-pointer"
-                        >
-                          Clear
-                        </button>
+                        <span className="text-[10.5px] font-medium text-[#5e646a]">
+                          Verified via QR
+                        </span>
                       </div>
                     )}
 
