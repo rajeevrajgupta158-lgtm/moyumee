@@ -21,17 +21,18 @@ function ScrollToTop() {
   return null;
 }
 
-// Auto-captures ?table=3 or ?t=3 from scanned Table QR URLs on ANY route
+// Auto-captures SIGNED ?table=3&sig=... from scanned Table QR URLs on ANY route
 function TableParamCapture() {
   const { search } = useLocation();
-  const { setTableNo } = useCart();
+  const { applySignedTableFromUrl } = useCart();
 
   useEffect(() => {
     if (!search) return;
     const params = new URLSearchParams(search);
     const tbl = params.get('table') || params.get('t');
-    if (tbl) setTableNo(tbl);
-  }, [search, setTableNo]);
+    const sig = params.get('sig') || '';
+    if (tbl) applySignedTableFromUrl(tbl, sig);
+  }, [search, applySignedTableFromUrl]);
 
   return null;
 }

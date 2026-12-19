@@ -3,6 +3,7 @@ import QRCode from 'qrcode';
 import { AlertTriangle, Download, Printer, QrCode } from 'lucide-react';
 import { BRAND } from '../data/moyumee';
 import { BrandLogo } from '../components/BrandLogo';
+import { buildSignedTableUrl } from '../utils/security';
 
 function QRCard({ url, label, sublabel }) {
   const [svgMarkup, setSvgMarkup] = useState('');
@@ -89,9 +90,9 @@ export function QRGeneratorPage() {
       ];
     }
     return Array.from({ length: Math.max(1, Math.min(24, Number(tableCount) || 1)) }, (_, i) => ({
-      url: `${cleanBase}/menu?table=${i + 1}`,
+      url: buildSignedTableUrl(cleanBase, i + 1),
       label: `Table ${i + 1}`,
-      sublabel: 'Skip the line • Enter your name & order',
+      sublabel: 'Verified Table QR • Order by name',
     }));
   }, [cleanBase, mode, tableCount]);
 

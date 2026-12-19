@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   Check,
   CheckCircle2,
   Copy,
@@ -8,30 +9,35 @@ import {
   MessageCircle,
   Minus,
   Plus,
-  RotateCcw,
   ShoppingBag,
   Trash2,
   X,
 } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { BRAND } from '../data/moyumee';
+import { MAX_QTY_PER_ITEM } from '../utils/security';
 import { VegBadge } from './Ornaments';
 
 export function CartDrawer() {
   const {
     items,
     tableNo,
-    setTableNo,
+    tableTamperWarning,
+    setTableTamperWarning,
+    clearTableNo,
     orderToken,
     customerName,
     setCustomerName,
+    lastOrder,
+    dismissLastOrder,
+    cooldownUntil,
     drawerOpen,
     setDrawerOpen,
     addItem,
     decrementItem,
     removeItem,
     clearCart,
-    startNewOrder,
+    markOrderSent,
     totalCount,
     totalPrice,
     buildOrderText,
@@ -41,25 +47,44 @@ export function CartDrawer() {
   const [orderMode, setOrderMode] = useState(tableNo ? 'Dine-in' : 'Takeaway');
   const [note, setNote] = useState('');
   const [nameError, setNameError] = useState('');
-  const [sentState, setSentState] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [nowMs, setNowMs] = useState(Date.now());
 
-  // Auto-switch to Dine-in whenever a table QR param is detected
+  // Tick cooldown timer while active
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return;
+    const id = setInterval(() => setNowMs(Date.now()), 500);
+    return () => clearInterval(id);
+  }, [cooldownUntil]);
+
+  // Auto-switch to Dine-in whenever a verified table QR param is active
   useEffect(() => {
     if (tableNo) setOrderMode('Dine-in');
   }, [tableNo]);
 
-  // Reset sent view whenever user edits the bag
-  useEffect(() => {
-    if (items.length === 0) setSentState(false);
-  }, [items.length]);
-
+  const cooldownLeftSec = Math.max(0, Math.ceil((cooldownUntil - nowMs) / 1000));
   const cleanName = customerName.trim();
   const isNameValid = cleanName.length >= 2;
-  const orderText = buildOrderText({ name: cleanName, orderMode, note });
-  const waUrl = buildWhatsAppUrl({ name: cleanName, orderMode, note });
+  const isBlocked = !isNameValid || cooldownLeftSec > 0;
+
+  const orderText = buildOrderText({
+    name: cleanName,
+    orderMode,
+    note,
+    previousToken: lastOrder?.token || '',
+  });
+  const waUrl = buildWhatsAppUrl({
+    name: cleanName,
+    orderMode,
+    note,
+    previousToken: lastOrder?.token || '',
+  });
 
   const handleSendClick = (e) => {
+    if (cooldownLeftSec > 0) {
+      e.preventDefault();
+      return;
+    }
     if (!isNameValid) {
       e.preventDefault();
       setNameError('Please enter your name (min 2 letters) so we can call you at pickup.');
@@ -68,12 +93,14 @@ export function CartDrawer() {
       return;
     }
     setNameError('');
-    setSentState(true);
+    // Allow link navigation to WhatsApp in new tab, then wipe active bag cache & store receipt
+    markOrderSent({ name: cleanName, orderMode, note });
+    setNote('');
   };
 
-  const handleCopyOrder = async () => {
+  const handleCopyText = async (textToCopy) => {
     try {
-      await navigator.clipboard.writeText(orderText);
+      await navigator.clipboard.writeText(textToCopy);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -81,15 +108,33 @@ export function CartDrawer() {
     }
   };
 
-  const handleNewOrder = () => {
-    startNewOrder();
-    setNote('');
-    setSentState(false);
-    setNameError('');
+  const handleOrderMore = () => {
+    setDrawerOpen(false);
   };
 
   return (
     <>
+      {/* Subtle toast if URL table param was tampered with */}
+      {tableTamperWarning && (
+        <div className="no-print fixed top-[82px] left-1/2 -translate-x-1/2 z-[70] w-[calc(100%-24px)] max-w-[480px] animate-fade-up">
+          <div className="rounded-2xl bg-[#fff3e6] border border-[#ff3300]/40 shadow-lg px-4 py-3 flex items-start gap-2.5 text-[12px] text-[#7a2e00]">
+            <AlertTriangle size={17} className="text-[#ff3300] shrink-0 mt-0.5" />
+            <p className="flex-1 leading-snug">
+              <strong>Invalid table link detected.</strong> Please scan the original QR on your
+              table — order switched to counter pickup.
+            </p>
+            <button
+              type="button"
+              onClick={() => setTableTamperWarning(false)}
+              aria-label="Dismiss warning"
+              className="text-[#7a2e00]/70 hover:text-[#ff3300] cursor-pointer"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Floating bottom Liquid Glass order bar */}
       {totalCount > 0 && !drawerOpen && (
         <div className="no-print fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] w-[calc(100%-24px)] max-w-[520px] animate-fade-up">
@@ -139,9 +184,7 @@ export function CartDrawer() {
             <div className="px-6 py-4 border-b border-black/10 flex items-center justify-between bg-white/80 backdrop-blur-md">
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="font-display italic text-[#ff3300] text-[14px]">
-                    Quick Order
-                  </p>
+                  <p className="font-display italic text-[#ff3300] text-[14px]">Quick Order</p>
                   <span className="px-2 py-0.5 rounded-full bg-[#292929] text-white text-[10px] font-bold tracking-[0.06em] tabular-nums">
                     #{orderToken}
                   </span>
@@ -168,7 +211,68 @@ export function CartDrawer() {
 
             {/* Body */}
             <div className="flex-1 overflow-y-auto px-5 py-5 space-y-4">
-              {items.length === 0 ? (
+              {/* When bag is empty AND user just sent an order, show safe receipt + "Order More Items" */}
+              {items.length === 0 && lastOrder ? (
+                <div className="bg-white rounded-2xl p-6 border border-[#1f9d55]/30 text-center space-y-4 shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
+                  <CheckCircle2 size={42} className="text-[#1f9d55] mx-auto" />
+                  <div>
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5e646a]">
+                      Order Sent · Bag Cleared
+                    </p>
+                    <p className="font-display font-extrabold text-[#292929] text-[36px] leading-none mt-1 tabular-nums">
+                      #{lastOrder.token}
+                    </p>
+                    <p className="font-display italic text-[#ff3300] text-[16px] mt-2">
+                      <strong>{lastOrder.name}</strong>
+                      {lastOrder.tableNo ? ` · Table ${lastOrder.tableNo}` : ` · ${lastOrder.orderMode}`}
+                    </p>
+                  </div>
+
+                  <p className="text-[12.5px] text-[#5e646a] leading-[21px]">
+                    Hit <strong>Send</strong> in WhatsApp, then pay{' '}
+                    <strong className="text-[#292929] tabular-nums">₹{lastOrder.total}</strong> at
+                    the counter / UPI so our kitchen starts steaming fresh.
+                  </p>
+
+                  <div className="pt-2 space-y-2.5">
+                    <button
+                      type="button"
+                      onClick={handleOrderMore}
+                      className="glass-btn-dark w-full py-3 px-5 inline-flex items-center justify-center gap-2 font-display font-bold text-[14px] cursor-pointer"
+                    >
+                      <Plus size={16} />
+                      <span>Order More Items</span>
+                    </button>
+
+                    <a
+                      href={lastOrder.waUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="glass-btn-accent w-full py-3 px-5 inline-flex items-center justify-center gap-2 font-display font-bold text-[14px]"
+                    >
+                      <MessageCircle size={16} />
+                      <span>Re-open WhatsApp Receipt</span>
+                    </a>
+
+                    <button
+                      type="button"
+                      onClick={() => handleCopyText(lastOrder.text)}
+                      className="glass-btn-light w-full py-2.5 px-5 inline-flex items-center justify-center gap-2 text-[12px] font-semibold cursor-pointer"
+                    >
+                      {copied ? <Check size={14} className="text-[#1f9d55]" /> : <Copy size={14} />}
+                      <span>{copied ? 'Order Copied!' : 'Copy Last Order Text'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={dismissLastOrder}
+                      className="w-full py-1.5 text-[11.5px] text-[#5e646a] hover:text-[#ff3300] underline cursor-pointer"
+                    >
+                      Dismiss receipt
+                    </button>
+                  </div>
+                </div>
+              ) : items.length === 0 ? (
                 <div className="text-center py-16 px-4">
                   <ShoppingBag size={36} className="mx-auto text-[#5e646a]/40 mb-3" />
                   <p className="font-display font-bold text-[#323246] text-[18px]">
@@ -178,61 +282,26 @@ export function CartDrawer() {
                     Add your favourite steamed, kurkure, laphing or tandoor momos from the menu.
                   </p>
                 </div>
-              ) : sentState ? (
-                /* Confirmation View after opening WhatsApp */
-                <div className="bg-white rounded-2xl p-6 border border-[#1f9d55]/30 text-center space-y-4 shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
-                  <CheckCircle2 size={42} className="text-[#1f9d55] mx-auto" />
-                  <div>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5e646a]">
-                      Pickup Token
-                    </p>
-                    <p className="font-display font-extrabold text-[#292929] text-[36px] leading-none mt-1 tabular-nums">
-                      #{orderToken}
-                    </p>
-                    <p className="font-display italic text-[#ff3300] text-[16px] mt-2">
-                      Callout Name: <strong>{cleanName}</strong>
-                      {orderMode === 'Dine-in' && tableNo ? ` · Table ${tableNo}` : ''}
-                    </p>
-                  </div>
-
-                  <p className="text-[12.5px] text-[#5e646a] leading-[21px]">
-                    Please hit <strong>Send</strong> inside WhatsApp, then pay{' '}
-                    <strong className="text-[#292929] tabular-nums">₹{totalPrice}</strong> at the
-                    counter / UPI so our kitchen starts steaming your fresh momos.
-                  </p>
-
-                  <div className="pt-2 space-y-2.5">
-                    <a
-                      href={waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="glass-btn-accent w-full py-3 px-5 inline-flex items-center justify-center gap-2 font-display font-bold text-[14px]"
-                    >
-                      <MessageCircle size={16} />
-                      <span>Open WhatsApp Again</span>
-                    </a>
-
-                    <button
-                      type="button"
-                      onClick={handleCopyOrder}
-                      className="glass-btn-light w-full py-2.5 px-5 inline-flex items-center justify-center gap-2 text-[12px] font-semibold cursor-pointer"
-                    >
-                      {copied ? <Check size={14} className="text-[#1f9d55]" /> : <Copy size={14} />}
-                      <span>{copied ? 'Order Copied!' : 'Copy Order Text (Fallback)'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleNewOrder}
-                      className="w-full py-2 inline-flex items-center justify-center gap-1.5 text-[12px] text-[#5e646a] hover:text-[#ff3300] cursor-pointer"
-                    >
-                      <RotateCcw size={13} />
-                      <span>Start New Order (Clears Bag)</span>
-                    </button>
-                  </div>
-                </div>
               ) : (
                 <>
+                  {/* Add-on link notice if same user is placing another order */}
+                  {lastOrder && (
+                    <div className="rounded-xl bg-white/85 border border-[#ff3300]/25 px-3.5 py-2.5 text-[11.5px] text-[#323246] flex items-center justify-between gap-2">
+                      <span>
+                        Adding extra after{' '}
+                        <strong className="text-[#ff3300] tabular-nums">#{lastOrder.token}</strong>{' '}
+                        — linked automatically!
+                      </span>
+                      <button
+                        type="button"
+                        onClick={dismissLastOrder}
+                        className="text-[11px] text-[#5e646a] hover:text-[#ff3300] underline shrink-0 cursor-pointer"
+                      >
+                        Unlink
+                      </button>
+                    </div>
+                  )}
+
                   {items.map((item) => (
                     <div
                       key={item.id}
@@ -269,9 +338,10 @@ export function CartDrawer() {
                             </span>
                             <button
                               type="button"
+                              disabled={item.qty >= MAX_QTY_PER_ITEM}
                               onClick={() => addItem(item)}
                               aria-label={`Increase quantity of ${item.name}`}
-                              className="w-6 h-6 rounded-full bg-[#292929] text-white flex items-center justify-center hover:bg-[#ff3300] cursor-pointer"
+                              className="w-6 h-6 rounded-full bg-[#292929] text-white flex items-center justify-center hover:bg-[#ff3300] disabled:opacity-40 cursor-pointer"
                             >
                               <Plus size={12} />
                             </button>
@@ -295,7 +365,7 @@ export function CartDrawer() {
                     </div>
                   ))}
 
-                  {/* Customer details (Name REQUIRED for Starbucks-style callout) */}
+                  {/* Customer details */}
                   <div className="pt-4 mt-4 border-t border-black/10 space-y-3">
                     <div className="grid grid-cols-2 gap-2 glass-seg-track rounded-full p-1">
                       {['Takeaway', 'Dine-in'].map((mode) => (
@@ -318,14 +388,14 @@ export function CartDrawer() {
                       <div className="flex items-center justify-between px-3.5 py-2 rounded-xl bg-[#ff3300]/[0.07] border border-[#ff3300]/25 text-[12px]">
                         <span className="inline-flex items-center gap-1.5 font-semibold text-[#323246]">
                           <MapPin size={13} className="text-[#ff3300]" />
-                          Serving at Table {tableNo}
+                          Verified Table {tableNo}
                         </span>
                         <button
                           type="button"
-                          onClick={() => setTableNo('')}
+                          onClick={clearTableNo}
                           className="text-[11px] text-[#ff3300] underline cursor-pointer"
                         >
-                          Change
+                          Clear
                         </button>
                       </div>
                     )}
@@ -381,7 +451,7 @@ export function CartDrawer() {
                       </button>
                       <button
                         type="button"
-                        onClick={handleCopyOrder}
+                        onClick={() => handleCopyText(orderText)}
                         className="inline-flex items-center gap-1 text-[#5e646a] hover:text-[#ff3300] cursor-pointer"
                       >
                         {copied ? <Check size={12} className="text-[#1f9d55]" /> : <Copy size={12} />}
@@ -394,7 +464,7 @@ export function CartDrawer() {
             </div>
 
             {/* Sticky Checkout Footer */}
-            {items.length > 0 && !sentState && (
+            {items.length > 0 && (
               <div className="px-6 py-4 border-t border-black/10 bg-white/90 backdrop-blur-md space-y-2.5">
                 <div className="flex items-baseline justify-between">
                   <span className="text-[12px] uppercase tracking-[0.08em] text-[#5e646a] font-semibold">
@@ -411,19 +481,23 @@ export function CartDrawer() {
                   rel="noopener noreferrer"
                   onClick={handleSendClick}
                   className={`w-full py-3.5 px-6 inline-flex items-center justify-center gap-2.5 font-display font-bold text-[15px] ${
-                    isNameValid
+                    !isBlocked
                       ? 'glass-btn-accent'
-                      : 'glass-btn-dark opacity-90'
+                      : 'glass-btn-dark opacity-85'
                   }`}
                 >
                   <MessageCircle size={17} />
                   <span>
-                    {isNameValid ? 'Send Order on WhatsApp' : 'Enter Name to Order'}
+                    {cooldownLeftSec > 0
+                      ? `Wait ${cooldownLeftSec}s before next order`
+                      : isNameValid
+                      ? 'Send Order on WhatsApp'
+                      : 'Enter Name to Order'}
                   </span>
                 </a>
 
                 <p className="text-[10.5px] text-center text-[#5e646a] leading-snug">
-                  Pay at counter / UPI after sending on WhatsApp to confirm &amp; start steaming.
+                  Bag clears automatically on send · Pay at counter / UPI to start steaming.
                   <br />
                   Orders go to <strong>{BRAND.whatsappDisplay}</strong>
                 </p>
